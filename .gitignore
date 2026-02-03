@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.db
+database.db
+database_backups/
+backups/
+pdfs/
+app_data/
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.exe
+                                                                                                                    

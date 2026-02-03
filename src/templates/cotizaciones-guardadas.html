@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cotizaciones Guardadas - Sistema de Cotizaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-brand h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .company-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-section {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #9b59b6;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.3);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cotizacion-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-pendiente {
+            background: #ffeaa7;
+            color: #d35400;
+        }
+
+        .badge-completada {
+            background: #55efc4;
+            color: #00b894;
+        }
+
+        .badge-borrador {
+            background: #a29bfe;
+            color: #6c5ce7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #7f8c8d;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #9b59b6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .total-colombiano {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+
+            .table-container {
+                overflow-x: scroll;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+   <div class="navbar">
+    <div class="navbar-brand">
+        <h1>📚 Cotizaciones Guardadas</h1>
+        <span class="company-badge">Sistema de Cotizaciones</span>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button class="btn-back" onclick="volverACotizaciones()">
+            📋 Ir a Cotizaciones
+        </button>
+        <button class="btn-back" onclick="volverAlMenu()">
+            🏠 Menú Principal
+        </button>
+    </div>
+</div>
+
+    <div class="container">
+        <div class="main-card">
+            <div class="card-header">
+                <h2>📋 Lista de Cotizaciones Guardadas</h2>
+                <button class="btn btn-info" onclick="refrescarCotizaciones()">
+                    🔄 Actualizar Lista
+                </button>
+            </div>
+
+            <div class="search-section">
+                <input type="text" 
+                       id="buscarCotizaciones" 
+                       class="search-input" 
+                       placeholder="🔍 Buscar por número, cliente o fecha...">
+            </div>
+
+            <div class="table-container">
+                <table id="cotizacionesTable">
+                    <thead>
+                        <tr>
+                            <th width="120">Número</th>
+                            <th width="250">Cliente</th>
+                            <th width="120">Fecha</th>
+                            <th width="100">Items</th>
+                            <th width="120">Total</th>
+                            <th width="100">Estado</th>
+                            <th width="200">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cotizacionesBody">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <div class="loading-spinner"></div>
+                                <p>Cargando cotizaciones guardadas...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        let cotizaciones = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarCotizacionesGuardadas();
+            
+            document.getElementById('buscarCotizaciones').addEventListener('input', buscarCotizaciones);
+        });
+
+        async function cargarCotizacionesGuardadas() {
+            try {
+                mostrarLoading();
+                const result = await ipcRenderer.invoke('obtener-cotizaciones-guardadas');
+                
+                if (result.success) {
+                    cotizaciones = result.data;
+                    renderizarCotizaciones(cotizaciones);
+                } else {
+                    mostrarError('Error cargando cotizaciones: ' + result.message);
+                }
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        function renderizarCotizaciones(lista) {
+            const tbody = document.getElementById('cotizacionesBody');
+            tbody.innerHTML = '';
+
+            if (lista.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <h3>📭 No hay cotizaciones guardadas</h3>
+                            <p>Las cotizaciones que guardes aparecerán aquí</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            lista.forEach(cotizacion => {
+                const fecha = new Date(cotizacion.fecha).toLocaleDateString('es-CO');
+                const totalFormateado = new Intl.NumberFormat('es-CO', {
+                    style: 'currency',
+                    currency: 'COP',
+                    minimumFractionDigits: 0
+                }).format(cotizacion.total);
+                
+                let estadoBadge = '';
+                let estadoClass = '';
+                
+                if (cotizacion.estado === 'BORRADOR') {
+                    estadoBadge = '<span class="cotizacion-badge badge-borrador">BORRADOR</span>';
+                } else if (cotizacion.estado === 'COMPLETADA') {
+                    estadoBadge = '<span class="cotizacion-badge badge-completada">COMPLETADA</span>';
+                } else {
+                    estadoBadge = '<span class="cotizacion-badge badge-pendiente">PENDIENTE</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${cotizacion.numero_cotizacion}</strong></td>
+                    <td>
+                        <div><strong>${cotizacion.cliente_nombre || 'Cliente no especificado'}</strong></div>
+                        ${cotizacion.telefono ? `<small>📞 ${cotizacion.telefono}</small>` : ''}
+                    </td>
+                    <td>📅 ${fecha}</td>
+                    <td>${cotizacion.total_items || 0}</td>
+                    <td class="total-colombiano">${totalFormateado}</td>
+                    <td>${estadoBadge}</td>
+                    <td class="actions">
+                        <button class="btn btn-primary" onclick="abrirCotizacion(${cotizacion.id})">
+                            ✏️ Continuar
+                        </button>
+                        <button class="btn btn-success" onclick="generarPDF(${cotizacion.id})">
+                            📄 PDF
+                        </button>
+                        <button class="btn btn-danger" onclick="eliminarCotizacion(${cotizacion.id})">
+                            🗑️
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function buscarCotizaciones() {
+            const termino = document.getElementById('buscarCotizaciones').value.toLowerCase();
+            
+            if (termino.trim() === '') {
+                renderizarCotizaciones(cotizaciones);
+                return;
+            }
+
+            const resultados = cotizaciones.filter(cotizacion => {
+                return (
+                    cotizacion.numero_cotizacion.toLowerCase().includes(termino) ||
+                    (cotizacion.cliente_nombre && cotizacion.cliente_nombre.toLowerCase().includes(termino)) ||
+                    cotizacion.fecha.toLowerCase().includes(termino)
+                );
+            });
+
+            renderizarCotizaciones(resultados);
+        }
+
+        async function abrirCotizacion(id) {
+            try {
+                const result = await ipcRenderer.invoke('cargar-cotizacion-por-id', id);
+                
+                if (result.success) {
+                    // Guardar la cotización cargada en localStorage para la página de cotizaciones
+                    localStorage.setItem('cotizacionCargada', JSON.stringify(result.data));
+                    
+                    // Redirigir a la página de cotizaciones
+                    window.location.href = 'facturacion.html';
+                } else {
+                    mostrarError('Error cargando cotización: ' + result.message);
+                }
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        async function generarPDF(id) {
+            try {
+                const result = await ipcRenderer.invoke('cargar-cotizacion-por-id', id);
+                
+                if (result.success) {
+                    // Generar PDF con los datos de la cotización
+                    const pdfResult = await ipcRenderer.invoke('generar-pdf-cotizacion', result.data);
+                    
+                    if (pdfResult.success) {
+                        if (confirm(`✅ PDF generado: ${pdfResult.filename}\n\n¿Deseas abrir el archivo ahora?`)) {
+                            ipcRenderer.send('abrir-archivo', pdfResult.path);
+                        }
+                    } else {
+                        mostrarError('Error generando PDF: ' + pdfResult.message);
+                    }
+                }
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+async function eliminarCotizacion(id) {
+    if (confirm('¿Estás seguro de que quieres eliminar esta cotización guardada?\n\n⚠️ Esta acción no se puede deshacer.')) {
+        try {
+            // 🔥 IMPLEMENTADO: Handler para eliminar
+            const result = await ipcRenderer.invoke('eliminar-cotizacion-guardada', id);
+            
+            if (result.success) {
+                mostrarMensaje('✅ Cotización eliminada correctamente');
+                await cargarCotizacionesGuardadas();
+            } else {
+                mostrarError('❌ Error: ' + result.message);
+            }
+        } catch (error) {
+            mostrarError('❌ Error eliminando: ' + error.message);
+        }
+    }
+}
+
+        function refrescarCotizaciones() {
+            cargarCotizacionesGuardadas();
+            document.getElementById('buscarCotizaciones').value = '';
+        }
+
+        function volverACotizaciones() {
+    window.location.href = 'facturacion.html';
+}
+
+function volverAlMenu() {
+    window.location.href = 'main.html';
+}
+
+        function mostrarLoading() {
+            document.getElementById('cotizacionesBody').innerHTML = `
+                <tr>
+                    <td colspan="7" class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Cargando cotizaciones guardadas...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function mostrarMensaje(mensaje) {
+            alert('✅ ' + mensaje);
+        }
+
+        function mostrarError(mensaje) {
+            alert('❌ ' + mensaje);
+        }
+    </script>
+</body>
+</html>

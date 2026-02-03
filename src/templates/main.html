@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Cotizaciones - Principal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #0dabb6 0%, #064c58 100%);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-brand h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .company-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .close-app-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-app-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 30px;
+        }
+
+        .header {
+            background: white;
+            padding: 35px 40px;
+            border-radius: 20px;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border-left: 6px solid #0dabb6;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            animation: fadeIn 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .menu-item:nth-child(1) { animation-delay: 0.1s; }
+        .menu-item:nth-child(2) { animation-delay: 0.2s; }
+        .menu-item:nth-child(3) { animation-delay: 0.3s; }
+        .menu-item:nth-child(4) { animation-delay: 0.4s; }
+        .menu-item:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #0dabb6, #0891a0);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .menu-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(13, 171, 182, 0.2);
+            border-color: #0dabb6;
+        }
+
+        .menu-icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover .menu-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .menu-item h3 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .menu-item p {
+            color: #7f8c8d;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* COLORES ESPECÍFICOS PARA CADA MÓDULO */
+        .menu-item:nth-child(1) .menu-icon { color: #3498db; } /* Productos - Azul */
+        .menu-item:nth-child(2) .menu-icon { color: #2ecc71; } /* Clientes - Verde */
+        .menu-item:nth-child(3) .menu-icon { color: #e74c3c; } /* Cotizaciones - Rojo */
+        .menu-item:nth-child(4) .menu-icon { color: #9b59b6; } /* Guardadas - Púrpura */
+        .menu-item:nth-child(5) .menu-icon { color: #f39c12; } /* Mantenimiento - Naranja */
+
+        /* Estados de la aplicación */
+        .app-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 50;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-connected {
+            background: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+
+        .status-disconnected {
+            background: #e74c3c;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .menu {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .menu-item {
+                padding: 30px 20px;
+            }
+
+            .app-status {
+                left: 20px;
+                right: 20px;
+                bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="navbar-brand">
+            <h1>Sistema de Cotizaciones</h1>
+            <span class="company-badge">Versión USB Portable</span>
+        </div>
+        <button class="close-app-btn" onclick="cerrarAplicacion()">
+            ⏻ Cerrar Aplicación
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>¡Bienvenido al Sistema! 👋</h1>
+            <p>Gestión completa de productos, clientes y cotizaciones en un solo lugar</p>
+        </div>
+
+        <!-- Menú de opciones -->
+        <div class="menu">
+            <div class="menu-item" onclick="openSection('productos')">
+                <span class="menu-icon">📦</span>
+                <h3>Productos</h3>
+                <p>Gestiona tu inventario, precios y disponibilidad de productos</p>
+            </div>
+            
+            <div class="menu-item" onclick="openSection('clientes')">
+                <span class="menu-icon">👥</span>
+                <h3>Clientes</h3>
+                <p>Administra la información de tus clientes y contactos</p>
+            </div>
+            
+            <div class="menu-item" onclick="openSection('cotizaciones')">
+                <span class="menu-icon">📋</span>
+                <h3>Cotizaciones</h3>
+                <p>Crea, gestiona y envía cotizaciones a tus clientes</p>
+            </div>
+            
+            <div class="menu-item" onclick="openSection('cotizaciones-guardadas')">
+                <span class="menu-icon">📚</span>
+                <h3>Cotizaciones Guardadas</h3>
+                <p>Accede y continúa trabajando en tus borradores</p>
+            </div>
+            
+            <div class="menu-item" onclick="openSection('mantenimiento')">
+                <span class="menu-icon">🔧</span>
+                <h3>Mantenimiento</h3>
+                <p>Backups, optimización y diagnóstico del sistema</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado de la aplicación -->
+    <div class="app-status" id="appStatus">
+        <span class="status-indicator status-connected" id="statusIndicator"></span>
+        <span id="statusText">Conectado a USB</span>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        // Verificar estado de USB al cargar
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const status = await ipcRenderer.invoke('check-usb-status');
+                actualizarEstadoApp(status);
+            } catch (error) {
+                console.error('Error verificando estado:', error);
+            }
+        });
+
+        function openSection(section) {
+            if (section === 'productos') {
+                window.location.href = 'productos.html';
+            } else if (section === 'clientes') {
+                window.location.href = 'clientes.html';
+            } else if (section === 'cotizaciones') {
+                window.location.href = 'facturacion.html';
+            } else if (section === 'cotizaciones-guardadas') {
+                window.location.href = 'cotizaciones-guardadas.html';
+            } else if (section === 'mantenimiento') {
+                window.location.href = 'mantenimiento.html';
+            }
+        }
+
+        function cerrarAplicacion() {
+            if (confirm('¿Estás seguro de que quieres cerrar la aplicación?')) {
+                if (typeof require !== 'undefined') {
+                    const { ipcRenderer } = require('electron');
+                    ipcRenderer.send('cerrar-aplicacion');
+                } else {
+                    window.close();
+                }
+            }
+        }
+
+        function actualizarEstadoApp(status) {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            
+            if (status.connected) {
+                indicator.className = 'status-indicator status-connected';
+                text.textContent = `USB Conectado (${status.driveLetter || 'USB'})`;
+                text.style.color = '#2ecc71';
+            } else {
+                indicator.className = 'status-indicator status-disconnected';
+                text.textContent = 'Modo Desarrollo - USB no detectado';
+                text.style.color = '#e74c3c';
+            }
+        }
+
+        // Acceso secreto al diagnóstico (Ctrl+Shift+D)
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+                window.location.href = 'diagnostico.html';
+            }
+        });
+
+        // Atajos de teclado adicionales
+        document.addEventListener('keydown', (e) => {
+            // Alt+Q para cerrar aplicación
+            if (e.altKey && e.key === 'q') {
+                cerrarAplicacion();
+            }
+            
+            // Alt+P para productos
+            if (e.altKey && e.key === 'p') {
+                openSection('productos');
+            }
+            
+            // Alt+C para clientes
+            if (e.altKey && e.key === 'c') {
+                openSection('clientes');
+            }
+            
+            // Alt+T para cotizaciones
+            if (e.altKey && e.key === 't') {
+                openSection('cotizaciones');
+            }
+            
+            // Alt+G para cotizaciones guardadas
+            if (e.altKey && e.key === 'g') {
+                openSection('cotizaciones-guardadas');
+            }
+            
+            // Alt+M para mantenimiento
+            if (e.altKey && e.key === 'm') {
+                openSection('mantenimiento');
+            }
+            
+            // F1 para ayuda
+            if (e.key === 'F1') {
+                e.preventDefault();
+                mostrarAyuda();
+            }
+        });
+
+        function mostrarAyuda() {
+            alert(`📋 ATAJOS DE TECLADO DISPONIBLES:
+
+• Alt + P → Productos
+• Alt + C → Clientes
+• Alt + T → Cotizaciones
+• Alt + G → Cotizaciones Guardadas
+• Alt + M → Mantenimiento
+• Alt + Q → Cerrar Aplicación
+• F1 → Mostrar esta ayuda
+
+Ctrl + Shift + D → Modo diagnóstico`);
+        }
+
+        // Verificar estado periódicamente
+        setInterval(async () => {
+            try {
+                const status = await ipcRenderer.invoke('check-usb-status');
+                actualizarEstadoApp(status);
+            } catch (error) {
+                console.error('Error verificando estado:', error);
+            }
+        }, 30000); // Cada 30 segundos
+    </script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+    <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Clientes - Sistema de Cotizaciones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #0dabb6 0%, #064c58 100%);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-brand h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .company-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-bar {
+            background: linear-gradient(135deg, #e8f4fd 0%, #d4edda 100%);
+            padding: 18px 30px;
+            border-bottom: 1px solid #b3d9ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0dabb6;
+        }
+
+        .search-section {
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #0dabb6;
+            box-shadow: 0 0 0 3px rgba(13, 171, 182, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #219a52 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination {
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pagination-info {
+            color: #7f8c8d;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #7f8c8d;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0dabb6;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            width: 550px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-content h3 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .form-group input, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .form-group input:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #0dabb6;
+            box-shadow: 0 0 0 3px rgba(13, 171, 182, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .codigo-info {
+            background: linear-gradient(135deg, #e8f4fd 0%, #d4edda 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #0dabb6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        .cliente-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #e8f4fd 0%, #d4edda 100%);
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #0dabb6;
+            margin-top: 5px;
+        }
+
+        /* ✅ NOTIFICACIÓN TOAST (sin alert bloqueante) */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            background: white;
+            padding: 18px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid #27ae60;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.error {
+            border-left-color: #e74c3c;
+        }
+
+        @keyframes slideInRight {
+            from { 
+                opacity: 0; 
+                transform: translateX(100px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0); 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+
+            .action-buttons {
+                width: 100%;
+                justify-content: stretch;
+            }
+
+            .action-buttons .btn {
+                flex: 1;
+            }
+
+            .table-container {
+                overflow-x: scroll;
+            }
+
+            .pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toast {
+                top: auto;
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ✅ Toast notification (sin alert) -->
+    <div id="toast" class="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Operación exitosa</span>
+    </div>
+
+    <div class="navbar">
+        <div class="navbar-brand">
+            <h1>👥 Gestión de Clientes</h1>
+        </div>
+        <button class="btn-back" onclick="volverAlMenu()">
+            ← Volver al Menú Principal
+        </button>
+    </div>
+
+    <div class="container">
+        <div class="main-card">
+            <div class="stats-bar" id="statsInfo">
+                <div class="stat-item">
+                    <span>🔄</span>
+                    <span>Cargando estadísticas...</span>
+                </div>
+            </div>
+
+            <div class="search-section">
+                <input type="text" 
+                    id="buscarClientes" 
+                    class="search-input" 
+                    placeholder="🔍 Buscar clientes por nombre o código...">
+                
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="abrirModalCrear()">
+                        ➕ Nuevo Cliente
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="clientesTable">
+                    <thead>
+                        <tr>
+                            <th width="120">Código</th>
+                            <th width="300">Cliente</th>
+                            <th width="150">Teléfono</th>
+                            <th width="120">Fecha Registro</th>
+                            <th width="150">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientesBody">
+                        <tr>
+                            <td colspan="5" class="loading">
+                                <div class="loading-spinner"></div>
+                                <p>Cargando clientes...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <div class="pagination-info" id="paginationInfo">
+                    Cargando información...
+                </div>
+                <div id="paginationControls"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="clienteModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">➕ Nuevo Cliente</h3>
+            
+            <div id="codigoInfo" class="codigo-info" style="display: none;">
+                <strong>📋 Código generado automáticamente:</strong> 
+                <span id="codigoGenerado" style="font-family: monospace; font-weight: bold;"></span>
+            </div>
+            
+            <form id="clienteForm">
+                <input type="hidden" id="clienteId">
+                
+                <div class="form-group">
+                    <label for="nombre_completo">👤 Nombre Completo *</label>
+                    <input type="text" id="nombre_completo" required placeholder="Ej: Juan Pérez García">
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefono">📞 Teléfono</label>
+                    <input type="text" id="telefono" placeholder="Ej: 3001234567">
+                    <small>Opcional - Formato: 10 dígitos sin espacios</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal()">❌ Cancelar</button>
+                    <button type="submit" class="btn btn-success">💾 Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        let clientes = [];
+        let debounceTimer;
+        let modalAbierto = false;
+
+        // ✅ TOAST NO BLOQUEANTE (reemplaza alert)
+        function mostrarToast(mensaje, esError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+            
+            icon.textContent = esError ? '❌' : '✅';
+            msg.textContent = mensaje;
+            
+            toast.className = 'toast show' + (esError ? ' error' : '');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function debouncedBuscar() {
+            if (modalAbierto) return;
+            
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                buscarClientes();
+            }, 300);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarClientes();
+            
+            const inputBuscar = document.getElementById('buscarClientes');
+            if (inputBuscar) {
+                inputBuscar.addEventListener('input', debouncedBuscar);
+            }
+        });
+
+        async function cargarClientes() {
+            try {
+                mostrarLoading();
+                const result = await ipcRenderer.invoke('obtener-clientes');
+                
+                if (result.success) {
+                    clientes = result.data;
+                    renderizarClientes();
+                    actualizarEstadisticas();
+                } else {
+                    mostrarToast('Error cargando clientes: ' + result.message, true);
+                }
+            } catch (error) {
+                mostrarToast('Error: ' + error.message, true);
+            }
+        }
+
+        function renderizarClientes() {
+            const tbody = document.getElementById('clientesBody');
+            tbody.innerHTML = '';
+
+            if (clientes.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <h3>👥 No hay clientes registrados</h3>
+                            <p>Comienza agregando tu primer cliente</p>
+                            <button class="btn btn-success" onclick="abrirModalCrear()" style="margin-top: 20px;">
+                                ➕ Crear primer cliente
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            clientes.forEach(cliente => {
+                const tr = document.createElement('tr');
+                const fechaRegistro = new Date(cliente.fecha_creacion).toLocaleDateString('es-CO', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+                
+                tr.innerHTML = `
+                    <td><strong style="font-family: monospace; color: #0dabb6;">${cliente.codigo_cliente}</strong></td>
+                    <td>
+                        <div><strong style="font-size: 15px;">${cliente.nombre_completo}</strong></div>
+                        <span class="cliente-badge">Cliente activo</span>
+                    </td>
+                    <td>${cliente.telefono ? '📞 ' + cliente.telefono : '<span style="color: #bdc3c7;">No registrado</span>'}</td>
+                    <td><span style="color: #7f8c8d;">📅 ${fechaRegistro}</span></td>
+                    <td class="actions">
+                        <button class="btn btn-secondary" onclick="editarCliente(${cliente.id})">✏️ Editar</button>
+                        <button class="btn btn-danger" onclick="eliminarCliente(${cliente.id})">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('paginationInfo').innerHTML = `📊 Total: <strong>${clientes.length}</strong> clientes registrados`;
+        }
+
+        function actualizarEstadisticas() {
+            const stats = document.getElementById('statsInfo');
+            stats.innerHTML = `
+                <div class="stat-item">
+                    <span>📊</span>
+                    <span>Total: <span class="stat-number">${clientes.length}</span> clientes</span>
+                </div>
+                <div class="stat-item">
+                    <span>👥</span>
+                    <span>Clientes registrados en el sistema</span>
+                </div>
+                <div class="stat-item">
+                    <span>✅</span>
+                    <span>Base de datos actualizada</span>
+                </div>
+            `;
+        }
+
+        async function buscarClientes() {
+            const inputBuscar = document.getElementById('buscarClientes');
+            if (!inputBuscar) return;
+            
+            const termino = inputBuscar.value.trim();
+            
+            if (termino.length >= 2) {
+                try {
+                    const result = await ipcRenderer.invoke('buscar-clientes', termino);
+                    if (result.success) {
+                        clientes = result.data;
+                        renderizarClientes();
+                        
+                        document.getElementById('paginationInfo').innerHTML = `🔍 ${result.data.length} resultados para "<strong>${termino}</strong>"`;
+                    }
+                } catch (error) {
+                    console.error('Error buscando:', error);
+                }
+            } else if (termino.length === 0) {
+                cargarClientes();
+            }
+        }
+
+        function mostrarLoading() {
+            document.getElementById('clientesBody').innerHTML = `
+                <tr>
+                    <td colspan="5" class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>⚡ Cargando clientes...</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function abrirModalCrear() {
+            modalAbierto = true;
+            
+            document.getElementById('modalTitle').innerHTML = '➕ Nuevo Cliente';
+            document.getElementById('clienteForm').reset();
+            document.getElementById('clienteId').value = '';
+            
+            document.getElementById('codigoInfo').style.display = 'block';
+            document.getElementById('codigoGenerado').textContent = 'Se generará automáticamente (CLI-0001, CLI-0002, etc.)';
+            
+            document.getElementById('clienteModal').style.display = 'flex';
+            
+            setTimeout(() => {
+                document.getElementById('nombre_completo').focus();
+            }, 50);
+        }
+
+        async function editarCliente(id) {
+            modalAbierto = true;
+            
+            try {
+                const cliente = await ipcRenderer.invoke('obtener-cliente-por-id', id);
+                if (cliente) {
+                    document.getElementById('modalTitle').innerHTML = '✏️ Editar Cliente';
+                    document.getElementById('clienteId').value = cliente.id;
+                    
+                    document.getElementById('codigoInfo').style.display = 'block';
+                    document.getElementById('codigoGenerado').textContent = cliente.codigo_cliente;
+                    
+                    document.getElementById('nombre_completo').value = cliente.nombre_completo;
+                    document.getElementById('telefono').value = cliente.telefono || '';
+                    
+                    document.getElementById('clienteModal').style.display = 'flex';
+                    
+                    setTimeout(() => {
+                        document.getElementById('nombre_completo').focus();
+                        document.getElementById('nombre_completo').select();
+                    }, 50);
+                }
+            } catch (error) {
+                mostrarToast('Error cargando cliente: ' + error.message, true);
+            }
+        }
+
+        document.getElementById('clienteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nombre = document.getElementById('nombre_completo').value.trim();
+            if (!nombre) {
+                mostrarToast('El nombre completo es obligatorio', true);
+                return;
+            }
+
+            const clienteData = {
+                nombre_completo: nombre,
+                telefono: document.getElementById('telefono').value.trim() || null
+            };
+
+            const id = document.getElementById('clienteId').value;
+
+            try {
+                let result;
+                if (id) {
+                    result = await ipcRenderer.invoke('actualizar-cliente', parseInt(id), clienteData);
+                } else {
+                    result = await ipcRenderer.invoke('crear-cliente', clienteData);
+                }
+
+                if (result.success) {
+                    // ✅ SIN ALERT - Toast no bloqueante
+                    mostrarToast(result.message);
+                    cerrarModal();
+                    await cargarClientes();
+                } else {
+                    mostrarToast(result.message, true);
+                }
+            } catch (error) {
+                mostrarToast('Error: ' + error.message, true);
+            }
+        });
+
+        async function eliminarCliente(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este cliente?\n\n⚠️ Esta acción no se puede deshacer.')) {
+                try {
+                    const result = await ipcRenderer.invoke('eliminar-cliente', id);
+                    if (result.success) {
+                        // ✅ SIN ALERT - Toast no bloqueante
+                        mostrarToast(result.message);
+                        await cargarClientes();
+                    } else {
+                        mostrarToast(result.message, true);
+                    }
+                } catch (error) {
+                    mostrarToast('Error: ' + error.message, true);
+                }
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('clienteModal').style.display = 'none';
+            modalAbierto = false;
+            
+            const inputBuscar = document.getElementById('buscarClientes');
+            if (inputBuscar) {
+                setTimeout(() => {
+                    inputBuscar.focus();
+                    inputBuscar.select();
+                }, 100);
+            }
+        }
+
+        function volverAlMenu() {
+            window.location.href = 'main.html';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('clienteModal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('clienteModal');
+                if (modal.style.display === 'flex') {
+                    cerrarModal();
+                }
+            }
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                abrirModalCrear();
+            }
+        });
+    </script>
+</body>
+</html>
